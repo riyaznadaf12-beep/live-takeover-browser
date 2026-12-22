@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Takeover Browser</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top toolbar -->
+    <header class="toolbar">
+      <div class="brand">
+        <span class="brand-dot" id="ws-dot" title="WebSocket status"></span>
+        <span class="brand-name">Takeover Browser</span>
+      </div>
+
+      <div class="nav-group">
+        <button class="icon-btn" id="btn-back" title="Back" aria-label="Back">←</button>
+        <button class="icon-btn" id="btn-forward" title="Forward" aria-label="Forward">→</button>
+        <button class="icon-btn" id="btn-reload" title="Reload" aria-label="Reload">↻</button>
+      </div>
+
+      <form class="url-form" id="url-form">
+        <input
+          type="text"
+          id="url-input"
+          placeholder="Enter URL or search..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button type="submit" class="btn btn-subtle">Go</button>
+      </form>
+
+      <div class="control-group">
+        <div class="mode-pill mode-human" id="mode-pill">
+          <span class="mode-dot"></span>
+          <span id="mode-label">You have control</span>
+        </div>
+        <button class="btn btn-amber hidden" id="btn-takeover">Take Over</button>
+        <button class="btn btn-indigo hidden" id="btn-handback">Hand Back</button>
+      </div>
+    </header>
+
+    <!-- Main workspace -->
+    <main class="workspace">
+      <!-- Live browser column -->
+      <section class="viewport-column">
+        <div class="bookmarks-bar">
+          <span class="bm-label">Quick open:</span>
+          <button class="bm-chip" data-url="https://example.com">Example</button>
+          <button class="bm-chip" data-url="https://www.google.com">Google</button>
+          <button class="bm-chip" data-url="https://chatgpt.com">ChatGPT</button>
+          <button class="bm-chip" data-url="https://github.com">GitHub</button>
+          <span class="tab-badge" id="tab-badge" title="Open browser tabs">1 tab</span>
+          <span class="focus-hint" id="focus-hint">Click page to type &amp; interact</span>
+        </div>
+
+        <div class="handoff-banner hidden" id="handoff-banner">
+          <div class="handoff-text">
+            <strong>Action needed:</strong>
+            <span id="handoff-message">Complete login in the page below.</span>
+          </div>
+          <button class="btn btn-indigo" id="btn-banner-resume">I'm Done — Hand Back</button>
+        </div>
+
+        <div class="stage-wrap">
+          <div class="stage mode-human" id="stage" tabindex="0" aria-label="Live browser viewport">
+            <img id="screen" alt="Live browser stream" draggable="false" />
+            <div class="stage-overlay" id="stage-overlay">
+              <div class="spinner"></div>
+              <span>Connecting to Chromium...</span>
+            </div>
+            <div class="agent-shield hidden" id="agent-shield">
+              <span>Agent is controlling this browser — click <strong>Take Over</strong> anytime.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right sidebar -->
+      <aside class="sidebar">
+        <div class="tabs">
+          <button class="tab active" data-tab="agent">Agent &amp; Log</button>
+          <button class="tab" data-tab="api">API &amp; Tips</button>
+        </div>
+
+        <div class="tab-panel active" id="panel-agent">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">AI Agent Task</span>
+              <span class="key-badge" id="key-badge">Checking key...</span>
+            </div>
+            <textarea
+              id="goal-input"
+              rows="3"
+              placeholder="e.g. Go to chatgpt.com, pause so I can log in, then summarize the homepage"
+            ></textarea>
+            <div class="btn-row">
+              <button class="btn btn-indigo flex-1" id="btn-start-agent">Start Agent</button>
+              <button class="btn btn-subtle hidden" id="btn-stop-agent">Stop</button>
+            </div>
+            <p class="helper-text" id="agent-helper">
+              When the agent hits login, 2FA, or a CAPTCHA, it pauses automatically and hands control to you.
+            </p>
+          </div>
+
+          <div class="log-section">
+            <div class="log-header">
+              <span>Activity Log</span>
+              <button class="link-btn" id="btn-clear-log">Clear</button>
+            </div>
+            <div class="log-list" id="log-list"></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-api">
+          <div class="card">
+            <div class="card-title">Keyboard &amp; Mouse Tips</div>
+            <ul class="tips-list">
+              <li>Click inside the live page to focus keyboard input.</li>
+              <li>Use <strong>Ctrl/Cmd+V</strong> (paste) to type pasted text reliably.</li>
+              <li>Logins &amp; cookies persist in <code>./user_data</code> across restarts.</li>
+              <li>Click <strong>Take Over</strong> anytime to interrupt the AI immediately.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Local REST API</div>
+            <p class="helper-text">Drive this same browser from any script or external agent:</p>
+            <pre class="code-box">GET  /api/status
+GET  /api/screenshot
+POST /api/navigate      {"url": "..."}
+POST /api/control       {"mode": "human"|"agent"}
+POST /api/action        {"action": "click", "x": 400, "y": 300}
+POST /api/agent/start   {"goal": "..."}
+POST /api/agent/resume
+POST /api/agent/stop</pre>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Enable Built-in AI Agent</div>
+            <p class="helper-text">
+              Create a <code>.env</code> file next to <code>server.py</code> with:
+            </p>
+            <pre class="code-box">GEMINI_API_KEY=your_api_key_here
+# Optional:
+HEADLESS=true
+START_URL=https://example.com</pre>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
