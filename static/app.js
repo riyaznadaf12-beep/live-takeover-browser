@@ -24,6 +24,8 @@
   const keyBadge = document.getElementById("key-badge");
   const logList = document.getElementById("log-list");
   const btnClearLog = document.getElementById("btn-clear-log");
+  const workspace = document.querySelector(".workspace");
+  const btnToggleSidebar = document.getElementById("btn-toggle-sidebar");
 
   let ws = null;
   let currentUrlBlob = null;
@@ -298,6 +300,13 @@
   btnClearLog.addEventListener("click", () => {
     logList.innerHTML = "";
   });
+
+  if (btnToggleSidebar && workspace) {
+    btnToggleSidebar.addEventListener("click", () => {
+      const collapsed = workspace.classList.toggle("sidebar-collapsed");
+      btnToggleSidebar.textContent = collapsed ? "Show Panel" : "Panel";
+    });
+  }
 
   document.querySelectorAll(".bm-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
