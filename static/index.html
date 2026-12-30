@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,61 +8,58 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top toolbar -->
+    <!-- Minimal Top Browser Bar -->
     <header class="toolbar">
-      <div class="brand">
-        <span class="brand-dot" id="ws-dot" title="WebSocket status"></span>
-        <span class="brand-name">Takeover Browser</span>
-      </div>
-
       <div class="nav-group">
-        <button class="icon-btn" id="btn-back" title="Back" aria-label="Back">←</button>
-        <button class="icon-btn" id="btn-forward" title="Forward" aria-label="Forward">→</button>
-        <button class="icon-btn" id="btn-reload" title="Reload" aria-label="Reload">↻</button>
+        <button class="icon-btn" id="btn-back" title="Back" aria-label="Back">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-forward" title="Forward" aria-label="Forward">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-reload" title="Reload" aria-label="Reload">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
       </div>
 
       <form class="url-form" id="url-form">
+        <span class="conn-dot" id="ws-dot" title="Connection status"></span>
         <input
           type="text"
           id="url-input"
-          placeholder="Enter URL or search..."
+          placeholder="Search or enter URL..."
           autocomplete="off"
           spellcheck="false"
         />
-        <button type="submit" class="btn btn-subtle">Go</button>
+        <span class="tab-badge" id="tab-badge" title="Open browser tabs">1</span>
       </form>
 
-      <div class="control-group">
+      <div class="toolbar-actions">
         <div class="mode-pill mode-human" id="mode-pill">
           <span class="mode-dot"></span>
           <span id="mode-label">You have control</span>
         </div>
         <button class="btn btn-amber hidden" id="btn-takeover">Take Over</button>
-        <button class="btn btn-indigo hidden" id="btn-handback">Hand Back</button>
-        <button class="btn btn-subtle" id="btn-toggle-sidebar" title="Show/hide AI Agent sidebar">Panel</button>
+        <button class="icon-btn" id="btn-theme" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <svg id="theme-icon-moon" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-toggle-sidebar" title="Show/hide assistant panel" aria-label="Toggle panel">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M15 3v18"/></svg>
+        </button>
       </div>
     </header>
 
-    <!-- Main workspace -->
-    <main class="workspace">
-      <!-- Live browser column -->
+    <!-- Main Workspace -->
+    <main class="workspace" id="workspace">
+      <!-- Live Browser Stage -->
       <section class="viewport-column">
-        <div class="bookmarks-bar">
-          <span class="bm-label">Quick open:</span>
-          <button class="bm-chip" data-url="https://example.com">Example</button>
-          <button class="bm-chip" data-url="https://www.google.com">Google</button>
-          <button class="bm-chip" data-url="https://chatgpt.com">ChatGPT</button>
-          <button class="bm-chip" data-url="https://github.com">GitHub</button>
-          <span class="tab-badge" id="tab-badge" title="Open browser tabs">1 tab</span>
-          <span class="focus-hint" id="focus-hint">Click page to type &amp; interact</span>
-        </div>
-
         <div class="handoff-banner hidden" id="handoff-banner">
           <div class="handoff-text">
             <strong>Action needed:</strong>
-            <span id="handoff-message">Complete login in the page below.</span>
+            <span id="handoff-message">Complete verification or login in the browser below.</span>
           </div>
-          <button class="btn btn-indigo" id="btn-banner-resume">I'm Done — Hand Back</button>
+          <button class="btn btn-primary" id="btn-banner-resume">I'm Done — Hand Back</button>
         </div>
 
         <div class="stage-wrap">
@@ -73,85 +70,179 @@
               <span>Connecting to Chromium...</span>
             </div>
             <div class="agent-shield hidden" id="agent-shield">
-              <span>Agent is controlling this browser — click <strong>Take Over</strong> anytime.</span>
+              <span class="shield-dot"></span>
+              <span>Agent is working — click <strong>Take Over</strong> anytime</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Right sidebar -->
+      <!-- Sleek Add-in Style Assistant Sidebar -->
       <aside class="sidebar">
-        <div class="tabs">
-          <button class="tab active" data-tab="agent">Agent &amp; Log</button>
-          <button class="tab" data-tab="api">API &amp; Tips</button>
+        <!-- Minimal Header -->
+        <div class="side-header">
+          <div class="side-title-group">
+            <div class="side-logo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
+            </div>
+            <div class="side-title-wrap">
+              <span class="side-title" id="session-title">Browser Agent</span>
+              <span class="key-badge" id="key-badge">Checking...</span>
+            </div>
+          </div>
+          <div class="side-header-actions">
+            <button class="icon-btn icon-sm" id="btn-new-chat" title="Clear conversation">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+            <button class="icon-btn icon-sm" id="btn-api-modal" title="API & keyboard tips">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            </button>
+          </div>
         </div>
 
-        <div class="tab-panel active" id="panel-agent">
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">AI Agent Task</span>
-              <span class="key-badge" id="key-badge">Checking key...</span>
+        <!-- Chat Thread -->
+        <div class="thread" id="thread">
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon">✦</div>
+            <h3>What should we do on this page?</h3>
+            <p>Ask the agent to explore, click, or stress-test sites. It pauses automatically for logins and checks.</p>
+            <div class="starter-list">
+              <button class="starter-chip" data-goal="ChatGPT is already open and logged in. Pick any complex topic of your choice and run a continuous multi-turn exploration to stress-test ChatGPT's reasoning until I intervene.">
+                <span>⚡</span> Stress-test ChatGPT
+              </button>
+              <button class="starter-chip" data-url="https://chatgpt.com">
+                <span>💬</span> Open ChatGPT
+              </button>
+              <button class="starter-chip" data-url="https://github.com">
+                <span>⌘</span> Open GitHub
+              </button>
+              <button class="starter-chip" data-url="https://www.google.com">
+                <span>⌕</span> Open Google
+              </button>
             </div>
+          </div>
+
+          <div class="messages" id="messages"></div>
+
+          <!-- Collapsible live steps card -->
+          <div class="steps-card hidden" id="steps-card">
+            <button class="steps-toggle" id="steps-toggle" type="button">
+              <span class="steps-dot" id="steps-dot"></span>
+              <span id="steps-summary">Steps</span>
+              <svg class="chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="steps-list hidden" id="steps-list"></div>
+          </div>
+        </div>
+
+        <!-- Composer Area -->
+        <div class="composer-area">
+          <!-- Floating + Tools Popover -->
+          <div class="tools-popover hidden" id="tools-popover">
+            <button class="tool-item" data-action="save-checkpoint">
+              <span class="tool-ico">⚑</span>
+              <span>Save checkpoint</span>
+            </button>
+            <button class="tool-item" data-url="https://chatgpt.com">
+              <span class="tool-ico">💬</span>
+              <span>Open ChatGPT</span>
+            </button>
+            <button class="tool-item" data-url="https://www.google.com">
+              <span class="tool-ico">⌕</span>
+              <span>Open Google</span>
+            </button>
+            <button class="tool-item" data-url="https://github.com">
+              <span class="tool-ico">⌘</span>
+              <span>Open GitHub</span>
+            </button>
+            <button class="tool-item" data-action="prompt-stresstest">
+              <span class="tool-ico">⚡</span>
+              <span>Stress-test prompt</span>
+            </button>
+            <button class="tool-item" data-action="open-tips">
+              <span class="tool-ico">?</span>
+              <span>API &amp; keyboard tips</span>
+            </button>
+          </div>
+
+          <!-- Rounded Input Composer -->
+          <div class="composer-box">
             <textarea
               id="goal-input"
-              rows="3"
-              placeholder="e.g. Go to chatgpt.com, pause so I can log in, then summarize the homepage"
+              rows="1"
+              placeholder="Ask, instruct, or steer this page..."
             ></textarea>
-            <div class="btn-row">
-              <button class="btn btn-indigo flex-1" id="btn-start-agent">Start Agent</button>
-              <button class="btn btn-subtle hidden" id="btn-stop-agent">Stop</button>
+            <div class="composer-footer">
+              <div class="composer-left">
+                <button class="plus-btn" id="btn-plus" type="button" title="Quick actions" aria-label="Quick actions">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <span class="focus-chip" id="focus-hint">Click page to type</span>
+              </div>
+              <div class="composer-right">
+                <button class="btn-pill-sm hidden" id="btn-handback" type="button">Hand Back</button>
+                <button class="send-btn" id="btn-send" type="button" title="Start or steer agent" aria-label="Send">
+                  <svg id="icon-send" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+                  <svg id="icon-stop" class="hidden" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
+                </button>
+              </div>
             </div>
-            <p class="helper-text" id="agent-helper">
-              When the agent hits login, 2FA, or a CAPTCHA, it pauses automatically and hands control to you.
-            </p>
           </div>
 
-          <div class="log-section">
-            <div class="log-header">
-              <span>Activity Log</span>
-              <button class="link-btn" id="btn-clear-log">Clear</button>
+          <!-- Bottom Active Site & Checkpoint Bar -->
+          <div class="context-bar">
+            <div class="context-info">
+              <span class="site-pill" id="site-pill" title="Current page">example.com</span>
+              <span class="site-sub" id="site-sub">Ready</span>
             </div>
-            <div class="log-list" id="log-list"></div>
-          </div>
-        </div>
-
-        <div class="tab-panel" id="panel-api">
-          <div class="card">
-            <div class="card-title">Keyboard &amp; Mouse Tips</div>
-            <ul class="tips-list">
-              <li>Click inside the live page to focus keyboard input.</li>
-              <li>Use <strong>Ctrl/Cmd+V</strong> (paste) to type pasted text reliably.</li>
-              <li>Logins &amp; cookies persist in <code>./user_data</code> across restarts.</li>
-              <li>Click <strong>Take Over</strong> anytime to interrupt the AI immediately.</li>
-            </ul>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Local REST API</div>
-            <p class="helper-text">Drive this same browser from any script or external agent:</p>
-            <pre class="code-box">GET  /api/status
-GET  /api/screenshot
-POST /api/navigate      {"url": "..."}
-POST /api/control       {"mode": "human"|"agent"}
-POST /api/action        {"action": "click", "x": 400, "y": 300}
-POST /api/agent/start   {"goal": "..."}
-POST /api/agent/resume
-POST /api/agent/stop</pre>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Enable Built-in AI Agent</div>
-            <p class="helper-text">
-              Create a <code>.env</code> file next to <code>server.py</code> with:
-            </p>
-            <pre class="code-box">GEMINI_API_KEY=your_api_key_here
-# Optional:
-HEADLESS=true
-START_URL=https://example.com</pre>
+            <button class="restore-btn" id="btn-restore-checkpoint" disabled title="Restore saved checkpoint URL">
+              Restore checkpoint
+            </button>
           </div>
         </div>
       </aside>
     </main>
+  </div>
+
+  <!-- Clean Tips / API Modal -->
+  <div class="modal-backdrop hidden" id="tips-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>API &amp; Keyboard Tips</h3>
+        <button class="icon-btn icon-sm" id="btn-close-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tips-block">
+          <h4>Controls</h4>
+          <ul>
+            <li>Click inside the live browser page to focus keyboard input.</li>
+            <li>Use <strong>Ctrl / Cmd + V</strong> to paste text reliably.</li>
+            <li>Type in the composer while the agent is running to <strong>steer it live</strong>.</li>
+            <li>Logins &amp; cookies persist inside <code>./user_data</code>.</li>
+          </ul>
+        </div>
+        <div class="tips-block">
+          <h4>Local REST API</h4>
+          <pre class="code-box">GET  /api/status
+GET  /api/screenshot
+POST /api/navigate            {"url": "..."}
+POST /api/control             {"mode": "human"|"agent"}
+POST /api/agent/start         {"goal": "..."}
+POST /api/agent/steer         {"message": "..."}
+POST /api/agent/resume
+POST /api/agent/stop
+POST /api/checkpoint
+POST /api/checkpoint/restore</pre>
+        </div>
+        <div class="tips-block">
+          <h4>Optional .env Config</h4>
+          <pre class="code-box">GEMINI_API_KEY=your_key_here
+GEMINI_MODEL=gemini-3.5-flash-lite
+HEADLESS=false
+MAX_AGENT_STEPS=100</pre>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="/static/app.js"></script>

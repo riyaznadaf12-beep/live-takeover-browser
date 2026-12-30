@@ -133,6 +133,7 @@ class BrowserManager:
         self.agent_goal: str = ""
         self.agent_history: list[str] = []
         self.agent_task: asyncio.Task[None] | None = None
+        self.checkpoint_url: str = ""
         self.logs: list[dict[str, Any]] = []
         self._page_lock = asyncio.Lock()
 
@@ -321,6 +322,7 @@ class BrowserManager:
             "viewport": self.viewport,
             "tabs": len(self.context.pages) if self.context else 0,
             "headless": HEADLESS,
+            "checkpoint_url": self.checkpoint_url,
         }
 
     async def broadcast_state(self) -> None:
@@ -444,10 +446,38 @@ class BrowserManager:
         if not goal:
             raise ValueError("Task goal cannot be empty.")
         await self.stop_agent(switch_mode=False)
+        if self.page and not self.page.is_closed() and self.page.url:
+            self.checkpoint_url = self.page.url
         self.agent_goal = goal
         self.agent_history = []
         self.agent_prompt = ""
         await self._launch_agent_task()
+
+    async def steer_agent(self, message: str) -> None:
+        message = message.strip()
+        if not message:
+            raise ValueError("Steering message cannot be empty.")
+        if not self.agent_goal:
+            await self.start_agent(message)
+            return
+        await self.stop_agent(switch_mode=False)
+        self.agent_prompt = ""
+        self.agent_history.append(f"[USER STEERING]: {message}")
+        await self._log("user", message)
+        await self._launch_agent_task()
+
+    async def save_checkpoint(self) -> None:
+        if not self.page or self.page.is_closed():
+            raise RuntimeError("No active browser page.")
+        self.checkpoint_url = self.page.url
+        await self._log("system", f"Checkpoint saved: {self.checkpoint_url}")
+        await self.broadcast_state()
+
+    async def restore_checkpoint(self) -> None:
+        if not self.checkpoint_url:
+            raise ValueError("No checkpoint saved yet.")
+        await self.stop_agent(reason="Restored checkpoint.", status="idle", switch_mode=True)
+        await self.navigate(self.checkpoint_url)
 
     async def resume_agent(self) -> None:
         if not self.agent_goal:
@@ -707,6 +737,37 @@ async def api_agent_resume() -> dict[str, Any]:
 @app.post("/api/agent/stop")
 async def api_agent_stop() -> dict[str, Any]:
     await manager.stop_agent(reason="Agent stopped by user.", status="idle", switch_mode=True)
+    return await manager.get_state()
+
+
+class SteerRequest(BaseModel):
+    message: str
+
+
+@app.post("/api/agent/steer")
+async def api_agent_steer(req: SteerRequest) -> dict[str, Any]:
+    try:
+        await manager.steer_agent(req.message)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return await manager.get_state()
+
+
+@app.post("/api/checkpoint")
+async def api_checkpoint_save() -> dict[str, Any]:
+    try:
+        await manager.save_checkpoint()
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return await manager.get_state()
+
+
+@app.post("/api/checkpoint/restore")
+async def api_checkpoint_restore() -> dict[str, Any]:
+    try:
+        await manager.restore_checkpoint()
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return await manager.get_state()
 
 
